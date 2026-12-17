@@ -1,0 +1,58 @@
+// Build an independent PIE per ABI. Neither the subscription nor a fixed port
+// belongs in the APK. The process only receives configuration through stdin.
+def core = rootProject.file('proxycore')
+def ndk = androidComponents.sdkComponents.ndkDirectory
+def windows = System.getProperty('os.name').startsWith('Windows')
+def platform = windows ? 'windows' : System.getProperty('os.name').startsWith('Mac') ? 'darwin' : 'linux'
+def suffix = windows ? '.exe' : ''
+def localGo = rootProject.file(".gradle/go/bin/go${suffix}")
+def golang = providers.gradleProperty('goExecutable').getOrElse(localGo.exists() ? localGo.path : 'go')
+def libs = layout.buildDirectory.dir('generated/proxy/jniLibs')
+def assets = layout.buildDirectory.dir('generated/proxy/assets')
+def sources = fileTree(core) { include '*.go', 'go.mod', 'go.sum', 'build.gradle'; exclude '*_test.go' }
+android.sourceSets.main.jniLibs.srcDir(libs)
+android.sourceSets.main.assets.srcDir(assets)
+
+def notices = tasks.register('proxyNotices', Exec) {
+    workingDir core
+    inputs.files(sources)
+    def output = assets.get().file('licenses/proxy-notices.txt').asFile
+    outputs.file(output)
+    def modules = new ByteArrayOutputStream()
+    standardOutput = modules
+    commandLine golang, 'list', '-mod=readonly', '-deps', '-f',
+        '{{if .Module}}{{if .Module.Version}}{{.Module.Path}}@{{.Module.Version}}|{{.Module.Dir}}{{end}}{{else if eq .Name `runtime`}}Go|{{.Root}}{{end}}', '.'
+    doLast {
+        output.parentFile.mkdirs()
+        output.withWriter('UTF-8') { writer ->
+            modules.toString('UTF-8').readLines().unique().sort().each { line ->
+                def (name, dir) = line.tokenize('|')
+                def license = ['LICENSE', 'LICENSE.md'].collect { new File(dir, it) }.find { it.isFile() }
+                if (license) writer.write("${name}\n\n${license.getText('UTF-8')}\n\n")
+            }
+        }
+    }
+}
+tasks.named('preBuild').configure { dependsOn notices }
+
+[
+    'arm64-v8a': ['arm64', 'aarch64-linux-android'],
+    'armeabi-v7a': ['arm', 'armv7a-linux-androideabi'],
+    'x86_64': ['amd64', 'x86_64-linux-android'],
+    'x86': ['386', 'i686-linux-android']
+].each { abi, target ->
+    def buildRelay = tasks.register("buildProxy${target[0].capitalize()}", Exec) {
+        workingDir core
+        inputs.files(sources)
+        def output = libs.get().file("${abi}/libpilotproxy.so").asFile
+        outputs.file(output)
+        environment 'GOOS', 'android'
+        environment 'GOARCH', target[0]
+        environment 'CGO_ENABLED', '1'
+        def compiler = ndk.get().file("toolchains/llvm/prebuilt/${platform}-x86_64/bin/clang${suffix}").asFile
+        environment 'CC', "\"${compiler.path.replace('\\','/')}\" --target=${target[1]}26"
+        commandLine golang, 'build', '-mod=readonly', '-trimpath', '-buildmode=pie',
+            '-ldflags=-s -w -extldflags=-Wl,-z,max-page-size=16384', '-o', output, '.'
+    }
+    tasks.named('preBuild').configure { dependsOn buildRelay }
+}

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https://catalog-images.invalid https://favorite-images.invalid; frame-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Pilot</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="ui.js"></script>
+  <script defer src="favorites.js"></script>
+  <script defer src="settings.js"></script>
+  <script defer src="catalog-cache.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <div id="page-scroll">
+    <header class="topbar">
+      <div class="toolbar">
+        <button id="back" class="icon-button" aria-label="返回" hidden></button>
+        <div class="brand"><img src="pilot-icon.png" alt="" width="30" height="30"><strong>Pilot</strong></div>
+        <span id="compact-title" aria-hidden="true"></span>
+        <div class="tools">
+          <button id="open-search" class="icon-button" aria-label="搜索作品"></button>
+          <button id="settings" class="icon-button" aria-label="设置"></button>
+        </div>
+      </div>
+    </header>
+    <main id="main"></main>
+  </div>
+  <nav aria-label="主导航">
+    <button data-tab="home"><span>探索</span></button>
+    <button data-tab="rank"><span>排行榜</span></button>
+    <button data-tab="saved"><span>收藏</span></button>
+  </nav>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>

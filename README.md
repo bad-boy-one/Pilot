@@ -1,3 +1,20 @@
+<p align="center">
+  <img src="https://picgo.2006111.xyz/%E5%9B%BE%E5%83%8F%E5%8F%98%E6%B8%85%E6%99%B0%20(1).webp" width="100" height="100" alt="素履 Logo" />
+</p>
+
+<h1 align="center">Pilot</h1>
+
+<p align="center">
+  汇聚多个JAV聚合观影,跨站检索与内容管理,打造更加的观看和收藏体验
+</p>
+<p align="center">
+  <a href="./LICENSE">
+      <img src="https://img.shields.io/github/v/release/kid-depress/Mooic?include_prereleases" alt="License" /></a>
+  <img src="https://img.shields.io/badge/License-MIT-red.svg" alt="Platform" />
+  <img src="https://img.shields.io/github/downloads/kid-depress/Mooic/total" />
+</p>
+## 说明
+
 # Pilot
 
 ## 应用内代理

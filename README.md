@@ -1,4 +1,8 @@
 <p align="center">
+  <img src="https://picgo.2006111.xyz/pigo/picgo/pilot/banner_pilot_bw.svg" width="100%">
+</p>
+
+<p align="center">
   <img src="https://picgo.2006111.xyz/%E5%9B%BE%E5%83%8F%E5%8F%98%E6%B8%85%E6%99%B0%20(1).webp" width="100" height="100" alt="素履 Logo" />
 </p>
 
